@@ -134,6 +134,10 @@ textarea {
 }
 .sticky .btn { max-width: 528px; margin: 0 auto; display: flex; }
 
+.howto { text-align: left; max-width: 340px; margin: 12px auto 20px; padding-left: 1.4em; line-height: 1.7; }
+.howto li { margin: 4px 0; }
+a.btn { text-decoration: none; }
+
 .done-room { font-size: 20px; font-weight: 600; }
 .failed-note { color: var(--accent-strong); font-weight: 600; }
 

@@ -10,11 +10,15 @@
     'กระดาษชำระ': '🧻', 'พื้น': '🧹', 'ผนัง': '🧱', 'ถังขยะ': '🗑️', 'กลิ่น': '👃',
   };
   var cfg = window.RESTROOM_CONFIG || {};
-  var state = { idToken: '', room: '', me: null, results: {}, sending: false, mock: '', mockRegistered: false };
+  var state = { idToken: '', room: '', me: null, results: {}, sending: false, mock: '', mockRegistered: false, loadingTimer: null };
 
   function $(id) { return document.getElementById(id); }
 
   function show(name) {
+    if (name !== 'loading' && state.loadingTimer) {
+      clearTimeout(state.loadingTimer);
+      state.loadingTimer = null;
+    }
     var screens = document.querySelectorAll('[data-screen]');
     for (var i = 0; i < screens.length; i++) screens[i].hidden = screens[i].getAttribute('data-screen') !== name;
     window.scrollTo(0, 0);
@@ -50,6 +54,10 @@
   // ---- start ----
   function start() {
     show('loading');
+    // Never spin forever: after 20 s say so and offer a retry.
+    state.loadingTimer = setTimeout(function () {
+      showError('โหลดนานเกินไป ตรวจสัญญาณเน็ต หรือเปิดหน้านี้ด้วยแอป LINE แล้วลองใหม่');
+    }, 20000);
     state.mock = new URLSearchParams(location.search).get('mock') || '';
     var ready;
     if (state.mock) {
@@ -62,6 +70,13 @@
     } else {
       ready = liff.init({ liffId: cfg.LIFF_ID }).then(function () {
         if (!liff.isLoggedIn()) {
+          // Opened outside the LINE app (e.g. the phone camera opened a browser).
+          // Inside Apps Script the page is in an iframe and LINE's login page refuses to load there,
+          // so ask for the LINE app instead of calling liff.login().
+          if (cfg.USE_GAS) {
+            showOpenInLine();
+            return false;
+          }
           liff.login({ redirectUri: location.href });
           return false;
         }
@@ -86,6 +101,12 @@
       var detail = err && (err.message || err.code) ? ' (' + (err.code ? err.code + ': ' : '') + (err.message || '') + ')' : '';
       showError('เชื่อมต่อไม่ได้ ตรวจสัญญาณเน็ตแล้วลองใหม่' + detail);
     });
+  }
+
+  function showOpenInLine() {
+    var room = (cfg.ROOM || new URLSearchParams(location.search).get('room') || '').trim();
+    $('open-in-line').href = 'https://line.me/R/app/' + cfg.LIFF_ID + (room ? '?room=' + encodeURIComponent(room) : '');
+    show('openinline');
   }
 
   function showLineOnly() {

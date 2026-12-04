@@ -143,6 +143,10 @@ textarea {
 }
 .sticky .btn { max-width: 528px; margin: 0 auto; display: flex; }
 
+.howto { text-align: left; max-width: 340px; margin: 12px auto 20px; padding-left: 1.4em; line-height: 1.7; }
+.howto li { margin: 4px 0; }
+a.btn { text-decoration: none; }
+
 .done-room { font-size: 20px; font-weight: 600; }
 .failed-note { color: var(--accent-strong); font-weight: 600; }
 
@@ -171,6 +175,18 @@ textarea {
       <h1 class="title">เกิดข้อผิดพลาด</h1>
       <p id="error-msg"></p>
       <button id="error-retry" class="btn" type="button">ลองใหม่</button>
+    </section>
+
+    <section data-screen="openinline" class="center" hidden>
+      <div class="badge" aria-hidden="true">L</div>
+      <h1 class="title">เปิดด้วยแอป LINE</h1>
+      <p>หน้านี้ต้องเปิดในแอป LINE</p>
+      <ol class="howto">
+        <li>เปิดแอป <b>LINE</b></li>
+        <li>แตะไอคอน <b>สแกน QR</b> ที่ช่องค้นหาในหน้าแรก</li>
+        <li>สแกน QR ที่ติดในห้องน้ำ</li>
+      </ol>
+      <a id="open-in-line" class="btn" href="#" target="_top">ลองเปิดในแอป LINE</a>
     </section>
 
     <section data-screen="lineonly" class="center" hidden>
@@ -248,11 +264,15 @@ textarea {
     'กระดาษชำระ': '🧻', 'พื้น': '🧹', 'ผนัง': '🧱', 'ถังขยะ': '🗑️', 'กลิ่น': '👃',
   };
   var cfg = window.RESTROOM_CONFIG || {};
-  var state = { idToken: '', room: '', me: null, results: {}, sending: false, mock: '', mockRegistered: false };
+  var state = { idToken: '', room: '', me: null, results: {}, sending: false, mock: '', mockRegistered: false, loadingTimer: null };
 
   function $(id) { return document.getElementById(id); }
 
   function show(name) {
+    if (name !== 'loading' && state.loadingTimer) {
+      clearTimeout(state.loadingTimer);
+      state.loadingTimer = null;
+    }
     var screens = document.querySelectorAll('[data-screen]');
     for (var i = 0; i < screens.length; i++) screens[i].hidden = screens[i].getAttribute('data-screen') !== name;
     window.scrollTo(0, 0);
@@ -288,6 +308,10 @@ textarea {
   // ---- start ----
   function start() {
     show('loading');
+    // Never spin forever: after 20 s say so and offer a retry.
+    state.loadingTimer = setTimeout(function () {
+      showError('โหลดนานเกินไป ตรวจสัญญาณเน็ต หรือเปิดหน้านี้ด้วยแอป LINE แล้วลองใหม่');
+    }, 20000);
     state.mock = new URLSearchParams(location.search).get('mock') || '';
     var ready;
     if (state.mock) {
@@ -300,6 +324,13 @@ textarea {
     } else {
       ready = liff.init({ liffId: cfg.LIFF_ID }).then(function () {
         if (!liff.isLoggedIn()) {
+          // Opened outside the LINE app (e.g. the phone camera opened a browser).
+          // Inside Apps Script the page is in an iframe and LINE's login page refuses to load there,
+          // so ask for the LINE app instead of calling liff.login().
+          if (cfg.USE_GAS) {
+            showOpenInLine();
+            return false;
+          }
           liff.login({ redirectUri: location.href });
           return false;
         }
@@ -324,6 +355,12 @@ textarea {
       var detail = err && (err.message || err.code) ? ' (' + (err.code ? err.code + ': ' : '') + (err.message || '') + ')' : '';
       showError('เชื่อมต่อไม่ได้ ตรวจสัญญาณเน็ตแล้วลองใหม่' + detail);
     });
+  }
+
+  function showOpenInLine() {
+    var room = (cfg.ROOM || new URLSearchParams(location.search).get('room') || '').trim();
+    $('open-in-line').href = 'https://line.me/R/app/' + cfg.LIFF_ID + (room ? '?room=' + encodeURIComponent(room) : '');
+    show('openinline');
   }
 
   function showLineOnly() {
