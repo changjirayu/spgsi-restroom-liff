@@ -10,7 +10,7 @@
     'กระดาษชำระ': '🧻', 'พื้น': '🧹', 'ผนัง': '🧱', 'ถังขยะ': '🗑️', 'กลิ่น': '👃',
   };
   var cfg = window.RESTROOM_CONFIG || {};
-  var state = { idToken: '', room: '', me: null, results: {}, sending: false, mock: '', mockRegistered: false, loadingTimer: null };
+  var state = { idToken: '', room: '', me: null, results: {}, sending: false, mock: '', mockRegistered: false, loadingTimer: null, stage: 'start', t0: Date.now() };
 
   function $(id) { return document.getElementById(id); }
 
@@ -56,8 +56,9 @@
     show('loading');
     // Never spin forever: after 20 s say so and offer a retry.
     state.loadingTimer = setTimeout(function () {
-      showError('โหลดนานเกินไป ตรวจสัญญาณเน็ต หรือเปิดหน้านี้ด้วยแอป LINE แล้วลองใหม่');
-    }, 20000);
+      report('timeout');
+      showError('โหลดนานเกินไป ตรวจสัญญาณเน็ต หรือเปิดหน้านี้ด้วยแอป LINE แล้วลองใหม่' + diag());
+    }, 25000);
     state.mock = new URLSearchParams(location.search).get('mock') || '';
     var ready;
     if (state.mock) {
@@ -68,7 +69,9 @@
       showError('ยังไม่ได้ตั้งค่า LIFF_ID และ API_URL', false);
       return;
     } else {
+      state.stage = 'liff.init';
       ready = liff.init({ liffId: cfg.LIFF_ID }).then(function () {
+        state.stage = 'liff.ready';
         if (!liff.isLoggedIn()) {
           // Opened outside the LINE app (e.g. the phone camera opened a browser).
           // Inside Apps Script the page is in an iframe and LINE's login page refuses to load there,
@@ -80,6 +83,7 @@
           liff.login({ redirectUri: location.href });
           return false;
         }
+        state.stage = 'getIDToken';
         state.idToken = liff.getIDToken();
         if (!state.idToken) {
           showError('ไม่ได้รับการยืนยันตัวตนจาก LINE (ผู้ดูแล: เปิด scope openid ใน LIFF)', false);
@@ -96,11 +100,27 @@
       return loadMe();
     }).catch(function (err) {
       console.error(err);
+      report('error ' + (err && (err.message || err.code) || err));
       // LINE worked but the school's web app could not be reached: say so, and show who LINE says we are.
       if (!state.mock && state.idToken && window.liff && !cfg.USE_GAS) return showLineOnly();
       var detail = err && (err.message || err.code) ? ' (' + (err.code ? err.code + ': ' : '') + (err.message || '') + ')' : '';
-      showError('เชื่อมต่อไม่ได้ ตรวจสัญญาณเน็ตแล้วลองใหม่' + detail);
+      showError('เชื่อมต่อไม่ได้ ตรวจสัญญาณเน็ตแล้วลองใหม่' + detail + diag());
     });
+  }
+
+  // Small diagnostics so a screenshot (and the Apps Script log) shows where loading stopped.
+  function diag() {
+    var inClient = '?';
+    try { inClient = window.liff && liff.isInClient ? String(liff.isInClient()) : 'no-sdk'; } catch (e) { inClient = 'n/a'; }
+    return '\n[ขั้น: ' + state.stage + ' · ในแอป LINE: ' + inClient + ' · ' + Math.round((Date.now() - state.t0) / 1000) + 's]';
+  }
+
+  function report(what) {
+    try {
+      if (cfg.USE_GAS && window.google && google.script && google.script.run) {
+        google.script.run.clientLog(what + ' | ' + diag().trim() + ' | ' + navigator.userAgent);
+      }
+    } catch (e) { /* best effort */ }
   }
 
   function showOpenInLine() {
@@ -119,7 +139,9 @@
   $('lineonly-retry').addEventListener('click', function () { location.reload(); });
 
   function loadMe() {
+    state.stage = 'api:me';
     return api('me', { room: state.room }).then(function (me) {
+      state.stage = 'me:' + (me && me.ok ? 'ok' : (me && me.error) || 'fail');
       if (!me.ok) return showError(me.message || 'เกิดข้อผิดพลาด');
       state.me = me;
       if (me.inactive) return showError('บัญชีนี้ถูกปิดแล้ว ติดต่อหัวหน้า', false);

@@ -49,7 +49,7 @@ p { margin: 8px 0; }
 .msg { min-height: 1.6em; color: var(--accent-strong); font-weight: 600; }
 
 .center { text-align: center; padding-top: 40px; }
-.center p { max-width: 420px; margin-left: auto; margin-right: auto; }
+.center p { max-width: 420px; margin-left: auto; margin-right: auto; white-space: pre-line; }
 
 .card { background: var(--surface); border-radius: var(--radius-card); padding: 24px 20px; margin-top: 16px; }
 
