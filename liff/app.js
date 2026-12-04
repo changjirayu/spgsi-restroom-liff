@@ -30,10 +30,17 @@
     return (slot === 'ผู้ตรวจ' ? 'ตรวจห้อง' : 'รอบ' + slot) + ' · ' + time;
   }
 
-  // ---- API (Apps Script web app). text/plain body keeps it a "simple" CORS request. ----
+  // ---- API ----
+  // Served by Apps Script (cfg.USE_GAS): call the server directly with google.script.run.
+  // Hosted elsewhere: POST to the web app; a text/plain body keeps it a "simple" CORS request.
   function api(action, data) {
     if (state.mock) return mockApi(action, data);
     var body = Object.assign({ action: action, idToken: state.idToken }, data || {});
+    if (cfg.USE_GAS && window.google && google.script && google.script.run) {
+      return new Promise(function (resolve, reject) {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).liffApi(JSON.stringify(body));
+      });
+    }
     return fetch(cfg.API_URL, { method: 'POST', body: JSON.stringify(body) }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
@@ -49,8 +56,8 @@
       document.body.classList.add('is-mock');
       state.idToken = 'mock';
       ready = Promise.resolve(true);
-    } else if (!cfg.LIFF_ID || !cfg.API_URL) {
-      showError('ยังไม่ได้ตั้งค่า LIFF_ID และ API_URL ใน config.js', false);
+    } else if (!cfg.LIFF_ID || (!cfg.API_URL && !cfg.USE_GAS)) {
+      showError('ยังไม่ได้ตั้งค่า LIFF_ID และ API_URL', false);
       return;
     } else {
       ready = liff.init({ liffId: cfg.LIFF_ID }).then(function () {
@@ -69,13 +76,15 @@
     ready.then(function (ok) {
       if (!ok) return;
       // Read the room after liff.init: LIFF restores the original ?room= query during init.
-      state.room = (new URLSearchParams(location.search).get('room') || '').trim();
+      // Inside Apps Script the page sits in an iframe without that query, so the server passes it in.
+      state.room = (cfg.ROOM || new URLSearchParams(location.search).get('room') || '').trim();
       return loadMe();
     }).catch(function (err) {
       console.error(err);
       // LINE worked but the school's web app could not be reached: say so, and show who LINE says we are.
-      if (!state.mock && state.idToken && window.liff) return showLineOnly();
-      showError('เชื่อมต่อไม่ได้ ตรวจสัญญาณเน็ตแล้วลองใหม่');
+      if (!state.mock && state.idToken && window.liff && !cfg.USE_GAS) return showLineOnly();
+      var detail = err && (err.message || err.code) ? ' (' + (err.code ? err.code + ': ' : '') + (err.message || '') + ')' : '';
+      showError('เชื่อมต่อไม่ได้ ตรวจสัญญาณเน็ตแล้วลองใหม่' + detail);
     });
   }
 

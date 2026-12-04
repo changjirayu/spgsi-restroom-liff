@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Cabin:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --spgsi-black: #414042; --spgsi-pink: #d8989c; --spgsi-burgundy: #5c0734;
+      --spgsi-light-grey: #e6e7e8; --text-muted: #6d6e71; --border: #d1d3d4;
+      --font-en: 'Gill Sans Nova', 'Gill Sans', 'Gill Sans MT', 'Cabin', Calibri, sans-serif;
+      --font-th: 'Noto Sans Thai', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-th), var(--font-en); color: var(--spgsi-black); background: #f4f4f5; }
+    .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+           padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--border); }
+    .seg { display: inline-flex; border: 2px solid var(--spgsi-black); border-radius: 999px; overflow: hidden; }
+    .seg button { border: 0; padding: 8px 18px; background: #fff; font: 600 15px var(--font-th); cursor: pointer; color: var(--spgsi-black); }
+    .seg button[aria-pressed="true"] { background: var(--spgsi-black); color: #fff; }
+    .seg button:disabled { color: #b0b0b0; cursor: default; }
+    .btn { border: 0; border-radius: 999px; padding: 10px 26px; background: var(--spgsi-pink); color: var(--spgsi-black);
+           font: 600 16px var(--font-th); cursor: pointer; }
+    .hint { color: var(--text-muted); font-size: 14px; }
+    #signs { padding: 16px; display: grid; gap: 16px; justify-content: center; }
+
+    /* One sign = half an A4 page (210 x 148.5 mm), landscape layout */
+    .sign { width: 210mm; height: 148.5mm; background: #fff; padding: 10mm 12mm; display: grid;
+            grid-template-columns: 92mm 1fr; column-gap: 9mm; align-items: center; border: 1px solid var(--border); }
+    .qr { width: 92mm; height: 92mm; }
+    .qr svg { width: 100%; height: 100%; display: block; }
+    .eyebrow { margin: 0 0 2mm; font: 400 9pt var(--font-en); text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+    .eyebrow b { font-weight: 700; color: var(--spgsi-black); }
+    h1 { margin: 0; font-size: 18pt; font-weight: 600; line-height: 1.35; }
+    .room { margin: 3mm 0 5mm; padding: 3mm 5mm; border-radius: 6mm; background: var(--spgsi-black); color: #fff;
+            font-size: 15pt; font-weight: 600; line-height: 1.4; }
+    ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+    ol li { counter-increment: s; display: grid; grid-template-columns: 9mm 1fr; align-items: center; gap: 3mm;
+            margin: 0 0 3mm; font-size: 12.5pt; line-height: 1.45; }
+    ol li::before { content: counter(s); width: 9mm; height: 9mm; border-radius: 50%; background: var(--spgsi-pink);
+            display: grid; place-items: center; font: 700 13pt var(--font-en); color: var(--spgsi-black); }
+    .code { margin: 3mm 0 0; font-size: 10pt; color: var(--text-muted); }
+    .missing { grid-column: 1 / -1; text-align: center; color: var(--spgsi-burgundy); font-size: 14pt; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      .bar { display: none; }
+      #signs { padding: 0; gap: 0; display: block; }
+      .sign { border: 0; border-bottom: 1px dashed #bbb; break-inside: avoid; }
+      .sign:nth-child(2n) { border-bottom: 0; break-after: page; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button type="button" class="btn" id="print">พิมพ์</button>
+    <span class="hint">A4 ได้ 2 ป้ายต่อแผ่น ตัดตามเส้นประ แล้วเคลือบกันน้ำ</span>
+  </div>
+  <div id="signs"></div>
+
+  <script>var SIGNS = <?!= signsJson ?>;</script>
+  <script>
+    (function () {
+      var STEPS = ['สแกน QR ด้วยกล้องมือถือ (เปิดใน LINE)', 'ครั้งแรกเท่านั้น: กรอกชื่อ-นามสกุลของคุณ', 'แตะ "ไม่ผ่าน" ข้อที่มีปัญหา แล้วกดส่ง'];
+
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+
+      function render() {
+        var box = document.getElementById('signs');
+        box.innerHTML = '';
+        SIGNS.forEach(function (s) {
+          var url = s.line;
+          var sign = el('section', 'sign');
+          if (!url) {
+            sign.appendChild(el('p', 'missing', 'ห้อง ' + s.code + ' ยังไม่มีลิงก์ LINE (กดเมนู อัปเดตลิงก์ QR)'));
+            box.appendChild(sign);
+            return;
+          }
+          var qr = qrcode(0, 'M');
+          qr.addData(url);
+          qr.make();
+          var q = el('div', 'qr');
+          q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true, alt: 'QR ห้อง ' + s.code });
+          var right = el('div');
+          var eb = el('p', 'eyebrow', 'SPGS INTERNATIONAL SCHOOL BANGKOK ');
+          eb.appendChild(el('b', null, 'RESTROOM LOG'));
+          right.appendChild(eb);
+          right.appendChild(el('h1', null, 'บันทึกการทำความสะอาด'));
+          right.appendChild(el('p', 'room', s.label));
+          var ol = el('ol');
+          STEPS.forEach(function (t) { ol.appendChild(el('li', null, t)); });
+          right.appendChild(ol);
+          right.appendChild(el('p', 'code', 'รหัสห้อง ' + s.code));
+          sign.appendChild(q);
+          sign.appendChild(right);
+          box.appendChild(sign);
+        });
+      }
+
+      document.getElementById('print').addEventListener('click', function () { window.print(); });
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# clasp project link (script ID + Sheet ID of the live install) — keep local
+.clasp.json
+.clasprc.json
+# live IDs and links for the team — keep local
+NOTES.local.md
+.DS_Store
+node_modules/
