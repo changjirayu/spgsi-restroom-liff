@@ -102,25 +102,25 @@
     });
   }
 
-  // ---- first-time registration ----
+  // ---- first-time self-registration (name pre-filled from LINE, editable) ----
   function showRegister() {
-    $('reg-code').value = '';
+    $('reg-name').value = (state.me && state.me.lineName) || '';
     $('reg-msg').textContent = '';
     show('register');
-    setTimeout(function () { $('reg-code').focus(); }, 60);
+    setTimeout(function () { $('reg-name').focus(); }, 60);
   }
 
   $('reg-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var code = $('reg-code').value.replace(/\D/g, '');
-    if (code.length !== 6) {
-      $('reg-msg').textContent = 'รหัสต้องมี 6 ตัว';
+    var name = $('reg-name').value.replace(/\s+/g, ' ').trim();
+    if (Array.from(name).length < 2) {
+      $('reg-msg').textContent = 'กรอกชื่อ-นามสกุลก่อน';
       return;
     }
     var btn = $('reg-submit');
     btn.disabled = true;
     $('reg-msg').textContent = '';
-    api('register', { code: code }).then(function (r) {
+    api('register', { name: name }).then(function (r) {
       if (!r.ok) {
         $('reg-msg').textContent = r.message || 'ลงทะเบียนไม่สำเร็จ';
         return;
@@ -264,14 +264,14 @@
       if (action === 'me') {
         return {
           ok: true, registered: state.mock !== 'register' || state.mockRegistered, inactive: false,
-          name: 'สมศรี', role: 'แม่บ้าน', room: room, items: items, urinal: 'โถปัสสาวะ',
+          name: state.mockName || 'สมศรี', lineName: 'Nok 🌸', role: 'แม่บ้าน', room: room, items: items, urinal: 'โถปัสสาวะ',
           pass: 'ผ่าน', fail: 'ไม่ผ่าน', slot: 'เช้า', time: '08:12',
         };
       }
       if (action === 'register') {
-        if (data.code !== '123456') return { ok: false, message: 'รหัสไม่ถูกต้อง (ตัวอย่างใช้ 123456)' };
         state.mockRegistered = true;
-        return { ok: true, name: 'สมศรี', role: 'แม่บ้าน' };
+        state.mockName = data.name;
+        return { ok: true, name: data.name, role: 'แม่บ้าน' };
       }
       return {
         ok: true, name: 'สมศรี', room: room.label, time: '08:12', slot: 'เช้า',

@@ -39,11 +39,10 @@
     <section data-screen="register" hidden>
       <div class="card">
         <h1 class="title">ลงทะเบียนครั้งแรก</h1>
-        <p>ขอ <b>รหัส 6 หลัก</b> จากหัวหน้า แล้วกรอกต่อหน้าหัวหน้า ทำครั้งเดียว</p>
+        <p>กรอก <b>ชื่อ-นามสกุลจริง</b> ของคุณ ทำครั้งเดียว ครั้งต่อไปสแกนแล้วบันทึกได้เลย</p>
         <form id="reg-form" novalidate>
-          <label for="reg-code" class="sr-only">รหัสลงทะเบียน 6 หลัก</label>
-          <input id="reg-code" class="code-input" inputmode="numeric" autocomplete="one-time-code"
-                 maxlength="6" pattern="[0-9]{6}" placeholder="······">
+          <label for="reg-name" class="sr-only">ชื่อ-นามสกุล</label>
+          <input id="reg-name" class="name-input" autocomplete="name" maxlength="60" placeholder="ชื่อ-นามสกุล">
           <p id="reg-msg" class="msg" role="alert"></p>
           <button id="reg-submit" class="btn btn-block" type="submit">ลงทะเบียน</button>
         </form>
@@ -53,7 +52,7 @@
     <section data-screen="registered" class="center" hidden>
       <div class="badge" aria-hidden="true">✓</div>
       <h1 class="title">ลงทะเบียนแล้ว</h1>
-      <p>สวัสดี <b id="welcome-name"></b><br>ครั้งต่อไปสแกน QR แล้วบันทึกได้เลย ไม่ต้องกรอกรหัสอีก</p>
+      <p>สวัสดี <b id="welcome-name"></b><br>ครั้งต่อไปสแกน QR แล้วบันทึกได้เลย ไม่ต้องลงทะเบียนอีก</p>
       <button id="welcome-next" class="btn" type="button">เริ่มบันทึก</button>
     </section>
 
