@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>บันทึกทำความสะอาดห้องน้ำ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600&family=Cabin:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="mock-banner" role="note">โหมดตัวอย่าง ไม่บันทึกจริง</div>
+  <header class="top">
+    <!-- SPGSI logo file here (official horizontal artwork only, never redrawn) -->
+    <p class="eyebrow">SPGS INTERNATIONAL SCHOOL BANGKOK <b>RESTROOM LOG</b></p>
+  </header>
+
+  <main>
+    <section data-screen="loading" class="center">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>กำลังโหลด...</p>
+    </section>
+
+    <section data-screen="error" class="center" hidden>
+      <div class="badge badge-alert" aria-hidden="true">!</div>
+      <h1 class="title">เกิดข้อผิดพลาด</h1>
+      <p id="error-msg"></p>
+      <button id="error-retry" class="btn" type="button">ลองใหม่</button>
+    </section>
+
+    <section data-screen="lineonly" class="center" hidden>
+      <div class="badge" aria-hidden="true">✓</div>
+      <h1 class="title">LINE ยืนยันตัวตนแล้ว</h1>
+      <p>บัญชี LINE: <b id="lineonly-name"></b></p>
+      <p class="hint">แต่ยังต่อระบบบันทึกของโรงเรียนไม่ได้ (รอเปิดสิทธิ์ web app) จึงยังบันทึกไม่ได้</p>
+      <button id="lineonly-retry" class="btn" type="button">ลองใหม่</button>
+    </section>
+
+    <section data-screen="register" hidden>
+      <div class="card">
+        <h1 class="title">ลงทะเบียนครั้งแรก</h1>
+        <p>ขอ <b>รหัส 6 หลัก</b> จากหัวหน้า แล้วกรอกต่อหน้าหัวหน้า ทำครั้งเดียว</p>
+        <form id="reg-form" novalidate>
+          <label for="reg-code" class="sr-only">รหัสลงทะเบียน 6 หลัก</label>
+          <input id="reg-code" class="code-input" inputmode="numeric" autocomplete="one-time-code"
+                 maxlength="6" pattern="[0-9]{6}" placeholder="······">
+          <p id="reg-msg" class="msg" role="alert"></p>
+          <button id="reg-submit" class="btn btn-block" type="submit">ลงทะเบียน</button>
+        </form>
+      </div>
+    </section>
+
+    <section data-screen="registered" class="center" hidden>
+      <div class="badge" aria-hidden="true">✓</div>
+      <h1 class="title">ลงทะเบียนแล้ว</h1>
+      <p>สวัสดี <b id="welcome-name"></b><br>ครั้งต่อไปสแกน QR แล้วบันทึกได้เลย ไม่ต้องกรอกรหัสอีก</p>
+      <button id="welcome-next" class="btn" type="button">เริ่มบันทึก</button>
+    </section>
+
+    <section data-screen="noroom" class="center" hidden>
+      <div class="badge" aria-hidden="true">⌖</div>
+      <h1 class="title">สแกน QR ในห้องน้ำ</h1>
+      <p>สวัสดี <b id="noroom-name"></b><br>สแกน QR ที่ติดในห้องน้ำที่ทำความสะอาด เพื่อเริ่มบันทึก</p>
+    </section>
+
+    <section data-screen="form" hidden>
+      <div class="room">
+        <p class="room-label" id="room-label"></p>
+        <p class="room-code" id="room-code"></p>
+      </div>
+      <p class="hello">สวัสดี <b id="hello-name"></b> <span class="chip" id="slot"></span></p>
+      <p class="hint">ตั้งเป็น "ผ่าน" ไว้ให้แล้ว แตะ "ไม่ผ่าน" เฉพาะข้อที่มีปัญหา</p>
+      <ul class="items" id="items"></ul>
+      <label for="note" class="note-label">หมายเหตุ (ถ้ามี)</label>
+      <textarea id="note" rows="2" maxlength="500" placeholder="เช่น กระดาษหมด เติมแล้ว"></textarea>
+      <p id="form-msg" class="msg" role="alert"></p>
+      <div class="sticky">
+        <button id="submit" class="btn btn-block btn-big" type="button">ส่ง</button>
+      </div>
+    </section>
+
+    <section data-screen="done" class="center" hidden>
+      <div class="badge badge-big" aria-hidden="true">✓</div>
+      <h1 class="title">บันทึกแล้ว</h1>
+      <p class="done-room" id="done-room"></p>
+      <p id="done-meta"></p>
+      <p id="done-failed" class="failed-note" hidden></p>
+      <button id="close" class="btn" type="button">ปิด</button>
+      <p id="close-hint" class="hint" hidden>ปิดหน้านี้ได้เลย</p>
+    </section>
+  </main>
+
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
