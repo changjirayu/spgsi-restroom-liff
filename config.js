@@ -1,5 +1,5 @@
-// Fill these in after setting up LINE and deploying the Apps Script web app (see README.md).
+// LINE LIFF + Apps Script web app settings (see README.md in the main project).
 window.RESTROOM_CONFIG = {
-  LIFF_ID: '', // LINE Developers > LINE Login channel > LIFF > LIFF ID, e.g. '2000000001-AbCdEfGh'
-  API_URL: '', // Apps Script web app URL ending in /exec (Settings tab: "ลิงก์ web app")
+  LIFF_ID: '2012992442-bhVyzdZS', // LINE Developers > SPGSI Facilities > บันทึกห้องน้ำ SPGSI > LIFF
+  API_URL: 'https://script.google.com/macros/s/AKfycbxGYn4RAtYgRljTpUhL0nF6tfhOTKMoGPlIo5JuJkXxmymeboAlGJxVarWUePssrTsCpg/exec',
 };
