@@ -1,6 +1,6 @@
-// Only used when the page is hosted outside Apps Script (e.g. a static host).
-// The live system serves this page from Apps Script (doGet), which injects its own config.
+// Settings for the page when hosted on GitHub Pages (the live setup).
+// API_URL is the Apps Script web app; it only answers requests that carry a valid LINE ID token.
 window.RESTROOM_CONFIG = {
-  LIFF_ID: '', // LINE Developers > LINE Login channel > LIFF > LIFF ID
-  API_URL: '', // Apps Script web app URL ending in /exec
+  LIFF_ID: '2012992442-bG1qjODZ', // LINE Developers > SPGSI Facilities > บันทึกห้องน้ำ SPGSI > LIFF
+  API_URL: 'https://script.google.com/macros/s/AKfycbxGYn4RAtYgRljTpUhL0nF6tfhOTKMoGPlIo5JuJkXxmymeboAlGJxVarWUePssrTsCpg/exec',
 };

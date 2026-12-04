@@ -44,6 +44,11 @@ function liffApi(jsonBody) {
   return handleApi_(body);
 }
 
+/** Diagnostics from the LIFF page (shown in Executions > Cloud logs). */
+function clientLog(msg) {
+  console.log('[LIFF page] ' + String(msg).slice(0, 600));
+}
+
 function handleApi_(body) {
   try {
     const settings = readSettings_();
